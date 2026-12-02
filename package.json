@@ -16,7 +16,7 @@
   "homepage": "https://github.com/commitizen/cz-conventional-changelog",
   "repository": {
     "type": "git",
-    "url": "https://github.com/commitizen/cz-conventional-changelog.git"
+    "url": "git+https://github.com/commitizen/cz-conventional-changelog.git"
   },
   "engines": {
     "node": ">= 22.13"
@@ -67,7 +67,7 @@
       [
         "@semantic-release/exec",
         {
-          "publishCmd": "npm stage publish --tag latest --provenance"
+          "publishCmd": "npm stage publish --tag latest --provenance --loglevel verbose"
         }
       ],
       [
