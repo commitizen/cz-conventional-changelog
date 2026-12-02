@@ -31,19 +31,28 @@ var options = {
 (function(options) {
   try {
     var commitlintLoad = require('@commitlint/load');
-    commitlintLoad().then(function(clConfig) {
-      if (clConfig.rules) {
-        var maxHeaderLengthRule = clConfig.rules['header-max-length'];
-        if (
-          typeof maxHeaderLengthRule === 'object' &&
-          maxHeaderLengthRule.length >= 3 &&
-          !process.env.CZ_MAX_HEADER_WIDTH &&
-          !config.maxHeaderWidth
-        ) {
-          options.maxHeaderWidth = maxHeaderLengthRule[2];
+    // @commitlint/load 19+ is ESM-only, so require() returns its namespace
+    // (require(esm) works without a warning from Node.js 22.13).
+    if (typeof commitlintLoad !== 'function') {
+      commitlintLoad = commitlintLoad.default;
+    }
+    commitlintLoad()
+      .then(function(clConfig) {
+        if (clConfig.rules) {
+          var maxHeaderLengthRule = clConfig.rules['header-max-length'];
+          if (
+            typeof maxHeaderLengthRule === 'object' &&
+            maxHeaderLengthRule.length >= 3 &&
+            !process.env.CZ_MAX_HEADER_WIDTH &&
+            !config.maxHeaderWidth
+          ) {
+            options.maxHeaderWidth = maxHeaderLengthRule[2];
+          }
         }
-      }
-    });
+      })
+      // Reading commitlint config is best effort. An invalid or missing
+      // config must not crash the prompt with an unhandled rejection.
+      .catch(function() {});
   } catch (err) {}
 })(options);
 
