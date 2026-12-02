@@ -1,9 +1,7 @@
 'format cjs';
 
+var { styleText } = require('node:util');
 var wrap = require('word-wrap');
-var map = require('lodash.map');
-var longest = require('longest');
-var chalk = require('chalk');
 
 var filter = function(array) {
   return array.filter(function(x) {
@@ -39,10 +37,14 @@ var filterSubject = function(subject, disableSubjectLowerCase) {
 module.exports = function(options) {
   var types = options.types;
 
-  var length = longest(Object.keys(types)).length + 1;
-  var choices = map(types, function(type, key) {
+  var keys = Object.keys(types);
+  var length =
+    keys.reduce(function(max, key) {
+      return Math.max(max, key.length);
+    }, 0) + 1;
+  var choices = keys.map(function(key) {
     return {
-      name: (key + ':').padEnd(length) + ' ' + type.description,
+      name: (key + ':').padEnd(length) + ' ' + types[key].description,
       value: key
     };
   });
@@ -114,9 +116,12 @@ module.exports = function(options) {
             var filteredSubject = filterSubject(subject, options.disableSubjectLowerCase);
             var color =
               filteredSubject.length <= maxSummaryLength(options, answers)
-                ? chalk.green
-                : chalk.red;
-            return color('(' + filteredSubject.length + ') ' + subject);
+                ? 'green'
+                : 'red';
+            return styleText(
+              color,
+              '(' + filteredSubject.length + ') ' + subject
+            );
           },
           filter: function(subject) {
             return filterSubject(subject, options.disableSubjectLowerCase);

@@ -1,8 +1,10 @@
+var fs = require('node:fs');
+var os = require('node:os');
+var path = require('node:path');
+var { styleText } = require('node:util');
 var chai = require('chai');
-var chalk = require('chalk');
 var engine = require('./engine');
 var mock = require('mock-require');
-var semver = require('semver');
 
 var types = require('conventional-commit-types').types;
 
@@ -362,14 +364,14 @@ describe('transformation', function() {
         type,
         subject
       })
-    ).to.equal(chalk.green(`(${subject.length}) ${subject}`)));
+    ).to.equal(styleText('green', `(${subject.length}) ${subject}`)));
   it('long subject w/ character count', () =>
     expect(
       questionTransformation('subject', {
         type,
         subject: longBody
       })
-    ).to.equal(chalk.red(`(${longBody.length}) ${longBody}`)));
+    ).to.equal(styleText('red', `(${longBody.length}) ${longBody}`)));
 });
 
 describe('filter', function() {
@@ -401,84 +403,151 @@ describe('when', function() {
 });
 
 describe('commitlint config header-max-length', function() {
-  //commitlint config parser only supports Node 6.0.0 and higher
-  if (semver.gte(process.version, '6.0.0')) {
-    function mockOptions(headerMaxLength) {
-      var options = undefined;
-      mock('./engine', function(opts) {
-        options = opts;
+  // Load index.js with the engine stubbed out, so the options it builds can be
+  // inspected. `load` stands in for @commitlint/load's load function. Resolves
+  // with the options once index.js has handled the commitlint result.
+  function loadIndexWith(load, exportShape) {
+    var options;
+    var pending = Promise.resolve();
+    mock('./engine', function(opts) {
+      options = opts;
+    });
+    var trackedLoad = function() {
+      pending = load.apply(this, arguments);
+      return pending;
+    };
+    // @commitlint/load 19+ is ESM-only: require() returns { default: load }.
+    // Older versions exported the function itself.
+    mock(
+      '@commitlint/load',
+      exportShape === 'function' ? trackedLoad : { default: trackedLoad }
+    );
+    mock.reRequire('./index');
+    // index.js attached its handlers first, so they have run once this settles.
+    return pending
+      .catch(function() {})
+      .then(function() {
+        return options;
       });
-      if (headerMaxLength) {
-        mock('cosmiconfig', function() {
+  }
+
+  function commitlintConfig(headerMaxLength) {
+    return function() {
+      return Promise.resolve({
+        rules: { 'header-max-length': [2, 'always', headerMaxLength] }
+      });
+    };
+  }
+
+  afterEach(function() {
+    delete process.env.CZ_MAX_HEADER_WIDTH;
+    mock.stopAll();
+  });
+
+  it('with no environment or commitizen config override', function() {
+    return loadIndexWith(commitlintConfig(72)).then(function(options) {
+      expect(options).to.have.property('maxHeaderWidth', 72);
+    });
+  });
+
+  it('with a @commitlint/load that exports a function (CommonJS)', function() {
+    return loadIndexWith(commitlintConfig(72), 'function').then(function(
+      options
+    ) {
+      expect(options).to.have.property('maxHeaderWidth', 72);
+    });
+  });
+
+  it('with environment variable override', function() {
+    process.env.CZ_MAX_HEADER_WIDTH = '105';
+    return loadIndexWith(commitlintConfig(72)).then(function(options) {
+      expect(options).to.have.property('maxHeaderWidth', 105);
+    });
+  });
+
+  it('with commitizen config override', function() {
+    mock('commitizen', {
+      configLoader: {
+        load: function() {
           return {
-            load: function(cwd) {
-              return {
-                filepath: cwd + '/.commitlintrc.js',
-                config: {
-                  rules: {
-                    'header-max-length': [2, 'always', headerMaxLength]
-                  }
-                }
-              };
-            }
+            maxHeaderWidth: 103
           };
-        });
+        }
       }
+    });
+    return loadIndexWith(commitlintConfig(72)).then(function(options) {
+      expect(options).to.have.property('maxHeaderWidth', 103);
+    });
+  });
 
-      mock.reRequire('./index');
-      try {
-        return mock
-          .reRequire('@commitlint/load')()
-          .then(function() {
-            return options;
-          });
-      } catch (err) {
-        return Promise.resolve(options);
-      }
+  it('keeps the default when loading the commitlint config fails', function() {
+    var unhandled = [];
+    var onUnhandled = function(reason) {
+      unhandled.push(reason);
+    };
+    // Mocha installs its own listener; take over so a rejection left
+    // unhandled by index.js shows up here instead of being reported elsewhere.
+    var mochaListeners = process.listeners('unhandledRejection');
+    process.removeAllListeners('unhandledRejection');
+    process.on('unhandledRejection', onUnhandled);
+    function restore() {
+      process.removeListener('unhandledRejection', onUnhandled);
+      mochaListeners.forEach(function(listener) {
+        process.on('unhandledRejection', listener);
+      });
     }
+    return loadIndexWith(function() {
+      return Promise.reject(new Error('invalid commitlint config'));
+    })
+      .then(function(options) {
+        // unhandledRejection is emitted after the microtask queue drains.
+        return new Promise(function(resolve) {
+          setImmediate(resolve);
+        }).then(function() {
+          return options;
+        });
+      })
+      .then(
+        function(options) {
+          restore();
+          expect(unhandled).to.deep.equal([]);
+          expect(options).to.have.property('maxHeaderWidth', 100);
+        },
+        function(error) {
+          restore();
+          throw error;
+        }
+      );
+  });
 
-    afterEach(function() {
-      delete require.cache[require.resolve('./index')];
-      delete require.cache[require.resolve('@commitlint/load')];
-      delete process.env.CZ_MAX_HEADER_WIDTH;
-      mock.stopAll();
+  describe('with the real @commitlint/load', function() {
+    var originalCwd;
+    var dir;
+
+    beforeEach(function() {
+      originalCwd = process.cwd();
+      dir = fs.realpathSync(
+        fs.mkdtempSync(path.join(os.tmpdir(), 'cz-conventional-changelog-'))
+      );
+      fs.writeFileSync(
+        path.join(dir, '.commitlintrc.json'),
+        JSON.stringify({ rules: { 'header-max-length': [2, 'always', 72] } })
+      );
+      process.chdir(dir);
     });
 
-    it('with no environment or commitizen config override', function() {
-      return mockOptions(72).then(function(options) {
+    afterEach(function() {
+      process.chdir(originalCwd);
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('reads header-max-length from the project commitlint config', function() {
+      var realLoad = require('@commitlint/load').default;
+      return loadIndexWith(realLoad).then(function(options) {
         expect(options).to.have.property('maxHeaderWidth', 72);
       });
     });
-
-    it('with environment variable override', function() {
-      process.env.CZ_MAX_HEADER_WIDTH = '105';
-      return mockOptions(72).then(function(options) {
-        expect(options).to.have.property('maxHeaderWidth', 105);
-      });
-    });
-
-    it('with commitizen config override', function() {
-      mock('commitizen', {
-        configLoader: {
-          load: function() {
-            return {
-              maxHeaderWidth: 103
-            };
-          }
-        }
-      });
-      return mockOptions(72).then(function(options) {
-        expect(options).to.have.property('maxHeaderWidth', 103);
-      });
-    });
-  } else {
-    //Node 4 doesn't support commitlint so the config value should remain the same
-    it('default value for Node 4', function() {
-      return mockOptions(72).then(function(options) {
-        expect(options).to.have.property('maxHeaderWidth', 100);
-      });
-    });
-  }
+  });
 });
 function commitMessage(answers, options) {
   options = options || defaultOptions;

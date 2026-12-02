@@ -1,13 +1,13 @@
 # cz-conventional-changelog
 
-[![Greenkeeper badge](https://badges.greenkeeper.io/commitizen/cz-conventional-changelog.svg)](https://greenkeeper.io/)
-
 Status:
 [![npm version](https://img.shields.io/npm/v/cz-conventional-changelog.svg?style=flat-square)](https://www.npmjs.org/package/cz-conventional-changelog)
 [![npm downloads](https://img.shields.io/npm/dm/cz-conventional-changelog.svg?style=flat-square)](http://npm-stat.com/charts.html?package=cz-conventional-changelog&from=2015-08-01)
-[![Build Status](https://img.shields.io/travis/commitizen/cz-conventional-changelog.svg?style=flat-square)](https://travis-ci.org/commitizen/cz-conventional-changelog)
+[![CI](https://github.com/commitizen/cz-conventional-changelog/actions/workflows/ci.yml/badge.svg)](https://github.com/commitizen/cz-conventional-changelog/actions/workflows/ci.yml)
 
 Part of the [commitizen](https://github.com/commitizen/cz-cli) family. Prompts for [conventional changelog](https://github.com/conventional-changelog/conventional-changelog) standard.
+
+Requires Node.js 22.13 or newer. Tested against Node.js 22, 24 and 26.
 
 ## Configuration
 
@@ -58,3 +58,34 @@ The following environment variables can be used to override any default configur
 ### Commitlint
 
 If using the [commitlint](https://github.com/conventional-changelog/commitlint) js library, the "maxHeaderWidth" configuration property will default to the configuration of the "header-max-length" rule instead of the hard coded value of 100.  This can be ovewritten by setting the 'maxHeaderWidth' configuration in package.json or the CZ_MAX_HEADER_WIDTH environment variable.
+
+## Development
+
+You need Node.js 22.13+, 24 or 26, and [pnpm 12](https://pnpm.io/installation).
+The exact pnpm version is pinned in the `packageManager` field of `package.json`.
+
+```sh
+pnpm install
+pnpm test
+```
+
+## Releasing
+
+Releases are automated with [semantic-release](https://github.com/semantic-release/semantic-release),
+but nothing reaches npm without a maintainer's approval:
+
+1. Every push to `master` runs the release workflow. If there are `fix`, `feat`
+   or breaking-change commits since the last release, it tags the new version,
+   creates a **draft** GitHub release, and **stages** the package on npm with
+   `npm stage publish`. A staged version can't be installed yet.
+2. A maintainer reviews the staged version and approves it, which prompts for 2FA:
+
+   ```sh
+   npm stage list cz-conventional-changelog
+   npm stage download <stage-id>   # optional: inspect the tarball
+   npm stage approve <stage-id>
+   ```
+
+   To discard it instead, run `npm stage reject <stage-id>`, then delete the
+   tag and the draft GitHub release.
+3. Publish the draft GitHub release.
