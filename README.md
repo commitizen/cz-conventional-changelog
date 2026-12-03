@@ -11,6 +11,10 @@ Requires Node.js 22.23.5+, 24.22.3+ or 26.13.1+: the November 2026 security
 releases, which also include the fix for Node2Shell (CVE-2026-111497). Tested
 against Node.js 22, 24 and 26. Use the latest release of your line.
 
+The package is an ES module. CommonJS code can still load it with `require()`,
+which returns `{ prompter }` as before, and `require('cz-conventional-changelog/engine')`
+still returns the engine function.
+
 ## Configuration
 
 ### package.json
