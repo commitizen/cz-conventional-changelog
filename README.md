@@ -7,7 +7,9 @@ Status:
 
 Part of the [commitizen](https://github.com/commitizen/cz-cli) family. Prompts for [conventional changelog](https://github.com/conventional-changelog/conventional-changelog) standard.
 
-Requires Node.js 22.13 or newer. Tested against Node.js 22, 24 and 26.
+Requires Node.js 22.23.5+, 24.22.3+ or 26.13.1+: the November 2026 security
+releases, which also include the fix for Node2Shell (CVE-2026-111497). Tested
+against Node.js 22, 24 and 26. Use the latest release of your line.
 
 ## Configuration
 
@@ -61,7 +63,7 @@ If using the [commitlint](https://github.com/conventional-changelog/commitlint) 
 
 ## Development
 
-You need Node.js 22.13+, 24 or 26, and [pnpm 12](https://pnpm.io/installation).
+You need the latest Node.js 22, 24 or 26, and [pnpm 12](https://pnpm.io/installation).
 The exact pnpm version is pinned in the `packageManager` field of `package.json`.
 
 ```sh
