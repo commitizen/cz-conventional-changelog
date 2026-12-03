@@ -1,59 +1,22 @@
-'format cjs';
+import commitizen from 'commitizen';
+import engine from './engine.js';
+import { applyCommitlintConfig, buildOptions } from './options.js';
 
-var engine = require('./engine');
-var conventionalCommitTypes = require('conventional-commit-types');
-var configLoader = require('commitizen').configLoader;
+var config = commitizen.configLoader.load() || {};
+var options = buildOptions(config, process.env);
 
-var config = configLoader.load() || {};
-var options = {
-  types: config.types || conventionalCommitTypes.types,
-  defaultType: process.env.CZ_TYPE || config.defaultType,
-  defaultScope: process.env.CZ_SCOPE || config.defaultScope,
-  defaultSubject: process.env.CZ_SUBJECT || config.defaultSubject,
-  defaultBody: process.env.CZ_BODY || config.defaultBody,
-  defaultIssues: process.env.CZ_ISSUES || config.defaultIssues,
-  disableScopeLowerCase:
-    process.env.DISABLE_SCOPE_LOWERCASE || config.disableScopeLowerCase,
-  disableSubjectLowerCase:
-    process.env.DISABLE_SUBJECT_LOWERCASE || config.disableSubjectLowerCase,
-  maxHeaderWidth:
-    (process.env.CZ_MAX_HEADER_WIDTH &&
-      parseInt(process.env.CZ_MAX_HEADER_WIDTH)) ||
-    config.maxHeaderWidth ||
-    100,
-  maxLineWidth:
-    (process.env.CZ_MAX_LINE_WIDTH &&
-      parseInt(process.env.CZ_MAX_LINE_WIDTH)) ||
-    config.maxLineWidth ||
-    100
-};
+// Not awaited: no top-level await, so CommonJS can still require() this module
+// (commitizen loads adapters with require()). The commitlint config is applied
+// while the user answers the first prompts, as before.
+applyCommitlintConfig(options, config, process.env, function () {
+  return import('@commitlint/load');
+});
 
-(function(options) {
-  try {
-    var commitlintLoad = require('@commitlint/load');
-    // @commitlint/load 19+ is ESM-only, so require() returns its namespace
-    // (require(esm) works without a warning from Node.js 22.13).
-    if (typeof commitlintLoad !== 'function') {
-      commitlintLoad = commitlintLoad.default;
-    }
-    commitlintLoad()
-      .then(function(clConfig) {
-        if (clConfig.rules) {
-          var maxHeaderLengthRule = clConfig.rules['header-max-length'];
-          if (
-            typeof maxHeaderLengthRule === 'object' &&
-            maxHeaderLengthRule.length >= 3 &&
-            !process.env.CZ_MAX_HEADER_WIDTH &&
-            !config.maxHeaderWidth
-          ) {
-            options.maxHeaderWidth = maxHeaderLengthRule[2];
-          }
-        }
-      })
-      // Reading commitlint config is best effort. An invalid or missing
-      // config must not crash the prompt with an unhandled rejection.
-      .catch(function() {});
-  } catch (err) {}
-})(options);
+var adapter = engine(options);
 
-module.exports = engine(options);
+export var prompter = adapter.prompter;
+export default adapter;
+
+// Lets CommonJS code keep getting `{ prompter }` from
+// `require('cz-conventional-changelog')`, as before.
+export { adapter as 'module.exports' };
