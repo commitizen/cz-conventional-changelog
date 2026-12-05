@@ -1,6 +1,6 @@
 {
   "name": "cz-conventional-changelog",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Commitizen adapter following the conventional-changelog format.",
   "type": "module",
   "main": "index.js",
@@ -30,7 +30,7 @@
       "onFail": "error"
     }
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "author": "Jim Cummins <jimthedev@gmail.com>",
   "license": "MIT",
   "dependencies": {
