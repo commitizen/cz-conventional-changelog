@@ -15,6 +15,20 @@ The package is an ES module. CommonJS code can still load it with `require()`,
 which returns `{ prompter }` as before, and `require('cz-conventional-changelog/engine')`
 still returns the engine function.
 
+## Installing
+
+Install commitizen and the adapter together, then point commitizen at the
+adapter (`commitizen init` does all of this for you):
+
+```sh
+npx commitizen init cz-conventional-changelog --save-dev --save-exact
+```
+
+Since version 6, installing the adapter no longer installs commitizen. It reads
+its settings with [`@commitizen/config`](https://github.com/commitizen/config)
+instead. If your project ran `cz` or `git-cz` without listing `commitizen` in
+its own `devDependencies`, add it: `npm install --save-dev commitizen`.
+
 ## Configuration
 
 ### package.json

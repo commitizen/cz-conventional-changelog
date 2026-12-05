@@ -1,8 +1,8 @@
-import commitizen from 'commitizen';
+import { load } from '@commitizen/config';
 import engine from './engine.js';
 import { applyCommitlintConfig, buildOptions } from './options.js';
 
-var config = commitizen.configLoader.load() || {};
+var config = load() || {};
 var options = buildOptions(config, process.env);
 
 // Not awaited: no top-level await, so CommonJS can still require() this module
