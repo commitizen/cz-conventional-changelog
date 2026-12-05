@@ -108,4 +108,7 @@ but nothing reaches npm without a maintainer's approval:
 
    To discard it instead, run `npm stage reject <stage-id>`, then delete the
    tag and the draft GitHub release.
-3. Publish the draft GitHub release.
+3. Nothing else to do. The "Publish approved releases" workflow checks npm every
+   15 minutes and publishes the draft GitHub release once its version is on
+   npm. To publish it right away, run
+   `gh workflow run publish-approved-releases.yml -R commitizen/cz-conventional-changelog`.
