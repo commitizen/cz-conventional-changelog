@@ -203,7 +203,7 @@ importers:
         version: 6.3.0
       commitizen:
         specifier: ^5.0.2
-        version: 5.0.2
+        version: 5.1.0
       conventional-changelog-conventionalcommits:
         specifier: ^10.4.1
         version: 10.4.1
@@ -283,9 +283,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.0':
-    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@octokit/auth-token@6.0.0':
     resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
@@ -601,8 +598,8 @@ packages:
     engines: {node: '>= 18'}
     hasBin: true
 
-  commitizen@5.0.2:
-    resolution: {integrity: sha512-29OnS5kGBqYqNt8SAKhwOtt1zkbJx5JxWs2apxngIeqbYkTkOdS6Mqv53/z0ytLmwbgSvi9bEsAo4iBvOXyICQ==}
+  commitizen@5.1.0:
+    resolution: {integrity: sha512-skdr54PGnh/S+SjtqXJiWGs4XnDPDEIw4kwDjPpsGK8JYeugCtnD3hpBzOGrQZHfxOzbGYmHQQgWWscBfcpdPw==}
     engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
     hasBin: true
 
@@ -872,10 +869,6 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
-
-  glob@15.0.0:
-    resolution: {integrity: sha512-tiRK5MxAsWTadBLU7T3r2hanLM785BdqH9cfQ9wSTQNU+yULR5gTNiHjB1jpp88qIbX1U+rdrCUXhNv9A2G91g==}
-    engines: {node: 20 || >=22}
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -1184,10 +1177,6 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.10:
-    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
-    engines: {node: 20 || >=22}
-
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
@@ -1420,10 +1409,6 @@ packages:
   path-scurry@2.0.2:
     resolution: {integrity: sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==}
     engines: {node: 18 || 20 || >=22}
-
-  path-scurry@4.1.0:
-    resolution: {integrity: sha512-V/lmmLwmIUkQzwMR7vAvmTfFH6Pq3QLJryRRO7QSEH5ZpjxpWXA5hGVH1fVnUaT8q8qb1J08NGaaTu501JLRnA==}
-    engines: {node: 20 || >=22}
 
   path-type@4.0.0:
     resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==}
@@ -1943,8 +1928,6 @@ snapshots:
       chardet: 2.2.0
       iconv-lite: 0.7.3
 
-  '@isaacs/nonrecursive-glob-match@1.1.0': {}
-
   '@octokit/auth-token@6.0.0': {}
 
   '@octokit/core@7.0.8':
@@ -2340,16 +2323,15 @@ snapshots:
       - '@types/node'
       - typescript
 
-  commitizen@5.0.2:
+  commitizen@5.1.0:
     dependencies:
+      '@commitizen/config': 1.0.1
       cachedir: 2.4.0
       cz-conventional-changelog: 3.3.0
       dedent: 1.7.2
       detect-indent: 7.0.2
-      glob: 15.0.0
       inquirer: 8.2.7
       minimist: 1.2.8
-      strip-json-comments: 5.1.0
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -2630,11 +2612,6 @@ snapshots:
       minimatch: 10.2.6
       minipass: 7.1.3
       path-scurry: 2.0.2
-
-  glob@15.0.0:
-    dependencies:
-      minimatch: 11.0.10
-      path-scurry: 4.1.0
 
   glob@7.2.3:
     dependencies:
@@ -2927,11 +2904,6 @@ snapshots:
     dependencies:
       brace-expansion: 5.1.2
 
-  minimatch@11.0.10:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.2
-
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 1.1.22
@@ -3103,8 +3075,6 @@ snapshots:
     dependencies:
       lru-cache: 11.5.4
       minipass: 7.1.3
-
-  path-scurry@4.1.0: {}
 
   path-type@4.0.0: {}
 
