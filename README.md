@@ -15,6 +15,12 @@ The package is an ES module. CommonJS code can still load it with `require()`,
 which returns `{ prompter }` as before, and `require('cz-conventional-changelog/engine')`
 still returns the engine function.
 
+commitizen 5.1 and later run the adapter as its own program through the
+[adapter protocol](https://github.com/commitizen/cz-cli#writing-an-adapter), and
+it asks its questions with [`@inquirer/prompts`](https://github.com/SBoudrias/Inquirer.js).
+Older commitizen versions call `prompter` with their own Inquirer.js 8, as
+before. The questions and the commit message are the same either way.
+
 ## Installing
 
 Install commitizen and the adapter together, then point commitizen at the
