@@ -17,11 +17,18 @@ var maxSummaryLength = function (options, answers) {
   return options.maxHeaderWidth - headerLength(answers);
 };
 
+// True when the subject starts with two capital letters, such as an acronym
+// ("XML", "API"), whose case should be kept.
+var startsWithAcronym = function (subject) {
+  return /^\p{Lu}\p{Lu}/u.test(subject);
+};
+
 var filterSubject = function (subject, disableSubjectLowerCase) {
   subject = subject.trim();
   if (
     !disableSubjectLowerCase &&
-    subject.charAt(0).toLowerCase() !== subject.charAt(0)
+    subject.charAt(0).toLowerCase() !== subject.charAt(0) &&
+    !startsWithAcronym(subject)
   ) {
     subject =
       subject.charAt(0).toLowerCase() + subject.slice(1, subject.length);

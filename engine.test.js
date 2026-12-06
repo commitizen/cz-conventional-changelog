@@ -383,6 +383,20 @@ describe('filter', function () {
     expect(questionFilter('subject', '  A subject...  ')).to.equal(
       'a subject',
     ));
+  it('keeps the case of a subject that starts with an acronym', () => {
+    expect(questionFilter('subject', 'XML changes')).to.equal('XML changes');
+    expect(questionFilter('subject', 'API')).to.equal('API');
+    expect(questionFilter('subject', 'ÉTÉ release')).to.equal('ÉTÉ release');
+  });
+  it('still lowercases a capitalized word', () => {
+    expect(questionFilter('subject', 'Xml changes')).to.equal('xml changes');
+    expect(questionFilter('subject', 'A')).to.equal('a');
+    expect(questionFilter('subject', 'Über')).to.equal('über');
+  });
+  it('leaves a subject that starts with a digit alone', () =>
+    expect(questionFilter('subject', '2nd iteration')).to.equal(
+      '2nd iteration',
+    ));
 });
 
 describe('when', function () {
