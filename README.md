@@ -59,8 +59,7 @@ Like commitizen, you specify the configuration of cz-conventional-changelog thro
             "types": {
               ...
               "feat": {
-                "description": "A new feature",
-                "title": "Features"
+                "description": "A new feature"
               },
               ...
             }
@@ -69,6 +68,12 @@ Like commitizen, you specify the configuration of cz-conventional-changelog thro
 // ...
 }
 ```
+
+`types` maps each commit type to the `description` shown next to it in the
+prompt. The adapter reads only `description`. Other fields, such as the `title`
+in [conventional-commit-types](https://github.com/commitizen/conventional-commit-types),
+are ignored. Setting `types` replaces the default list, so include every type
+you want to offer.
 
 ### Environment variables
 
