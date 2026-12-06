@@ -4,10 +4,18 @@
   "description": "Commitizen adapter following the conventional-changelog format.",
   "type": "module",
   "main": "index.js",
+  "commitizenAdapter": {
+    "protocol": [
+      1
+    ],
+    "bin": "./bin.js"
+  },
   "files": [
     "index.js",
     "engine.js",
-    "options.js"
+    "options.js",
+    "protocol.js",
+    "bin.js"
   ],
   "scripts": {
     "commit": "git-cz",
@@ -35,6 +43,7 @@
   "license": "MIT",
   "dependencies": {
     "@commitizen/config": "^1.0.1",
+    "@inquirer/prompts": "^8.8.1",
     "conventional-commit-types": "^3.0.0",
     "word-wrap": "^1.2.5"
   },
