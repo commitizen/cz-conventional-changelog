@@ -1,6 +1,6 @@
 {
   "name": "cz-conventional-changelog",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Commitizen adapter following the conventional-changelog format.",
   "type": "module",
   "main": "index.js",
@@ -43,7 +43,7 @@
   "license": "MIT",
   "dependencies": {
     "@commitizen/config": "^1.0.1",
-    "@inquirer/prompts": "^8.8.1",
+    "@inquirer/prompts": "^9.0.0",
     "conventional-commit-types": "^3.0.0",
     "word-wrap": "^1.2.5"
   },
