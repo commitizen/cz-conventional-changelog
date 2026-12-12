@@ -1,6 +1,6 @@
 {
   "name": "cz-conventional-changelog",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Commitizen adapter following the conventional-changelog format.",
   "type": "module",
   "main": "index.js",
@@ -50,7 +50,7 @@
   "devDependencies": {
     "@semantic-release/exec": "^7.1.0",
     "chai": "^6.3.0",
-    "commitizen": "^5.0.2",
+    "commitizen": "^6.0.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "mocha": "^12.0.3",
     "prettier": "^3.10.1",
