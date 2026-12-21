@@ -37,9 +37,33 @@ its own `devDependencies`, add it: `npm install --save-dev commitizen`.
 
 ## Configuration
 
+### Configuration files
+
+Commitizen 5.1 and later finds the configuration and passes it to the adapter as
+JSON. The legacy prompter and the standalone adapter program read configuration
+themselves with [`@commitizen/config`](https://github.com/commitizen/config).
+
+The loader searches from the working directory upward. Within a directory,
+`.czrc` takes precedence over `.cz.json`, which takes precedence over
+`package.json`. The files are not merged.
+
+Put the settings directly in the JSON object in `.czrc` or `.cz.json`:
+
+```json
+{
+  "path": "./node_modules/cz-conventional-changelog",
+  "defaultScope": "docs"
+}
+```
+
+`path` tells Commitizen which adapter to run. The adapter does not use a
+`config` option to load another file: setting `"config": "./.cz-config.mjs"`
+does not import that module. Put adapter settings such as `types` directly in
+one of the supported configuration files instead.
+
 ### package.json
 
-Like commitizen, you specify the configuration of cz-conventional-changelog through the package.json's `config.commitizen` key.
+In `package.json`, put the same settings under `config.commitizen`.
 
 ```json5
 {
@@ -77,7 +101,7 @@ you want to offer.
 
 ### Environment variables
 
-The following environment variables can be used to override any default configuration or package.json based configuration.
+These environment variables override the corresponding configuration values.
 
 * CZ_TYPE = defaultType
 * CZ_SCOPE = defaultScope
@@ -89,7 +113,10 @@ The following environment variables can be used to override any default configur
 
 ### Commitlint
 
-If using the [commitlint](https://github.com/conventional-changelog/commitlint) js library, the "maxHeaderWidth" configuration property will default to the configuration of the "header-max-length" rule instead of the hard coded value of 100.  This can be ovewritten by setting the 'maxHeaderWidth' configuration in package.json or the CZ_MAX_HEADER_WIDTH environment variable.
+When [Commitlint](https://github.com/conventional-changelog/commitlint) provides a
+`header-max-length` rule, the adapter uses its limit instead of 100. Set
+`maxHeaderWidth` in your Commitizen configuration or `CZ_MAX_HEADER_WIDTH` in the
+environment to override it.
 
 ## Development
 
